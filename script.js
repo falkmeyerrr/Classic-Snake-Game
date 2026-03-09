@@ -4,14 +4,14 @@ const scoreText = document.querySelector("#scoreText");
 const resetBtn = document.querySelector("#resetBtn");
 const gameWidth = gameBoard.width;
 const gameHeight = gameBoard.height;
-const boardBackground = "white";
+const boardBackground = "whitesmoke";
 const snakeColor = "lightgreen";
 const snakeBorder = "black";
-const foodColor = "darkred";
+const foodColor = "red";
 const unitSize = 25;
 let running = false;
 let xVelocity = unitSize;
-let yVelocity = -unitSize;
+let yVelocity = 0;
 let foodX, foodY;
 let score = 0;
 let snake = [
@@ -20,7 +20,7 @@ let snake = [
     {x:unitSize * 2, y:0},
     {x:unitSize, y:0},
     {x:0, y:0}
-]
+];
 
 window.addEventListener("keydown", changeDirection);
 resetBtn.addEventListener("click", resetGame);
@@ -32,9 +32,9 @@ gameStart();
 
 function gameStart() {
     running = true;
+    score = 0;
     scoreText.textContent = score;
     createFood();
-    drawFood();
     nextTick();
 };
 function nextTick() {
@@ -46,7 +46,7 @@ function nextTick() {
             drawSnake();
             detectGameOver();
             nextTick();
-        }, 120);
+        }, 150);
     }
     else {
         displayGameOver();
@@ -62,7 +62,7 @@ function createFood() {
         return randNum;
     }
     foodX = randomFood(0, gameWidth - unitSize);
-    foodY = randomFood(0, gameWidth - unitSize);
+    foodY = randomFood(0, gameHeight - unitSize);
 };
 function drawFood() {
     ctx.fillStyle = foodColor;
@@ -102,6 +102,7 @@ function changeDirection(event) {
     const goingDOWN = (yVelocity == unitSize);
     const goingUP = (yVelocity == -unitSize);
 
+    // Ban movement in opposite direction
     switch (true) {
         case(keyPressed == LEFT && !goingRIGHT):
             xVelocity = -unitSize;
@@ -122,31 +123,24 @@ function changeDirection(event) {
     }
 };
 function detectGameOver() {
-    switch (true) {
-        case (snake[0].x < 0):
-            running = false;
-            break
-        case (snake[0].y < 0):
-            running = false;
-            break
-        case (snake[0].x >= gameWidth):
-            running = false;
-            break
-        case (snake[0].y >= gameHeight):
-            running = false;
-            break
+    // Border detect
+    if (snake[0].x < 0 || snake[0].x >= gameWidth ||
+        snake[0].y < 0 || snake[0].y >= gameWidth) {
+        running = false;
     }
+    // Snake detect
     for(let i = 1; i < snake.length; i+=1){
-        if (snake[i].x == snake[0].x && snake[i].y == snake[0].y) {
-            running = false
+        if (snake[i].x === snake[0].x && snake[i].y === snake[0].y) {
+            running = false;
+            break;
         }
     }
 };
 function displayGameOver() {
-    ctx.font = "50px MV Boli";
+    ctx.font = "50px Arial";
     ctx.fillStyle = "black";
-    ctx.textAlighn = "center";
-    ctx.fillText("Game Over!", gameWidth / 2, gameHeight / 2);
+    ctx.textAlign = "center";
+    ctx.fillText("Game Over!", gameWidth  / 2, gameHeight / 2);
     running = false;
 };
 function resetGame() {
